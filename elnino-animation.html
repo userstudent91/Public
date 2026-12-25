@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>厄尔尼诺的形成 · 动画演示</title>
+<style>
+  :root{
+    --bg:#04121f;
+    --panel:#0a1f33;
+    --warm:#ff6b35;
+    --warm2:#ffb347;
+    --cold:#2e86de;
+    --cold2:#54a0ff;
+    --text:#eaf2f8;
+    --muted:#8fa8bd;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:radial-gradient(ellipse at 50% 0%, #0b2239 0%, var(--bg) 70%);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:24px 16px 48px;
+  }
+  h1{font-size:26px;letter-spacing:2px;margin-bottom:6px;}
+  .subtitle{color:var(--muted);font-size:14px;margin-bottom:18px;}
+  .stage-wrap{
+    width:100%;max-width:960px;
+    background:var(--panel);
+    border:1px solid #16324a;
+    border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    overflow:hidden;
+  }
+  svg{display:block;width:100%;height:auto;}
+  .caption{
+    padding:14px 20px;
+    min-height:76px;
+    border-top:1px solid #16324a;
+    background:#081a2b;
+  }
+  .caption .phase{
+    display:inline-block;
+    font-size:12px;letter-spacing:1px;
+    color:#ffd8a8;
+    background:rgba(255,107,53,.15);
+    border:1px solid rgba(255,107,53,.4);
+    border-radius:999px;
+    padding:2px 12px;margin-bottom:6px;
+  }
+  .caption p{font-size:15px;line-height:1.65;color:var(--text);}
+  .controls{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 20px;
+    border-top:1px solid #16324a;
+    flex-wrap:wrap;
+  }
+  button{
+    background:linear-gradient(180deg,#ff7d45,#e85d26);
+    border:none;color:#fff;font-size:14px;font-weight:600;
+    padding:9px 22px;border-radius:999px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(232,93,38,.35);
+    transition:transform .15s;
+  }
+  button:hover{transform:translateY(-1px);}
+  button.secondary{
+    background:#12314d;box-shadow:none;border:1px solid #1d4a6e;
+  }
+  .timeline{flex:1;min-width:220px;height:6px;background:#12314d;border-radius:3px;overflow:hidden;}
+  .timeline-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cold2),var(--warm));border-radius:3px;transition:width .3s linear;}
+  .stage-dots{display:flex;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:50%;background:#1d4a6e;cursor:pointer;transition:all .3s;}
+  .dot.active{background:var(--warm2);box-shadow:0 0 8px rgba(255,179,71,.8);}
+  .legend{
+    display:flex;gap:22px;justify-content:center;
+    margin-top:14px;font-size:13px;color:var(--muted);flex-wrap:wrap;
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .swatch{width:14px;height:14px;border-radius:3px;display:inline-block;}
+
+  /* ---------- SVG 动画 ---------- */
+  .wind-arrow{animation:windMove 2.2s linear infinite;}
+  @keyframes windMove{
+    0%{transform:translateX(30px);opacity:0;}
+    15%{opacity:1;}
+    85%{opacity:1;}
+    100%{transform:translateX(-30px);opacity:0;}
+  }
+  .wave{animation:waveShift 5s linear infinite;}
+  @keyframes waveShift{0%{transform:translateX(0);}100%{transform:translateX(-80px);}}
+  .circ-arrow{stroke-dasharray:8 6;animation:dash 1.6s linear infinite;}
+  @keyframes dash{to{stroke-dashoffset:-28;}}
+  .upwell{stroke-dasharray:5 5;animation:dashUp 1.4s linear infinite;}
+  @keyframes dashUp{to{stroke-dashoffset:-20;}}
+  .sun{animation:sunPulse 3s ease-in-out infinite;}
+  @keyframes sunPulse{0%,100%{opacity:.85;}50%{opacity:1;}}
+  .bubble{animation:bubbleUp 4s ease-in infinite;}
+  @keyframes bubbleUp{
+    0%{transform:translateY(0);opacity:.7;}
+    100%{transform:translateY(-46px);opacity:0;}
+  }
+  .cloud{animation:cloudDrift 14s ease-in-out infinite alternate;}
+  @keyframes cloudDrift{0%{transform:translateX(0);}100%{transform:translateX(-36px);}}
+  .thermo{transition:all 2s ease;}
+  .fade{transition:opacity 1.6s ease;}
+</style>
+</head>
+<body>
+
+<h1>🌊 厄尔尼诺的形成过程</h1>
+<div class="subtitle">El Niño — 热带太平洋海气相互作用的动画演示</div>
+
+<div class="stage-wrap">
+  <svg id="scene" viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0e2c4a"/>
+        <stop offset="100%" stop-color="#1d5a86"/>
+      </linearGradient>
+      <linearGradient id="warmWater" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff8c42"/>
+        <stop offset="100%" stop-color="#c0392b"/>
+      </linearGradient>
+      <linearGradient id="coldWater" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3d8fd1"/>
+        <stop offset="100%" stop-color="#143d63"/>
+      </linearGradient>
+      <marker id="arrowWhite" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#ffffff"/>
+      </marker>
+      <marker id="arrowWarm" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#ffd8a8"/>
+      </marker>
+    </defs>
+
+    <!-- 天空 -->
+    <rect x="0" y="0" width="960" height="230" fill="url(#skyGrad)"/>
+    <!-- 太阳 -->
+    <g class="sun">
+      <circle cx="860" cy="60" r="26" fill="#ffd166"/>
+      <circle cx="860" cy="60" r="38" fill="#ffd166" opacity="0.25"/>
+    </g>
+
+    <!-- 云（随阶段移动） -->
+    <g id="clouds" class="cloud">
+      <g id="cloudWest" opacity="1">
+        <ellipse cx="170" cy="70" rx="46" ry="16" fill="#dfe9f2" opacity="0.9"/>
+        <ellipse cx="200" cy="60" rx="34" ry="14" fill="#eef4f9" opacity="0.9"/>
+      </g>
+      <g id="cloudEast" opacity="0.15">
+        <ellipse cx="700" cy="80" rx="42" ry="14" fill="#dfe9f2" opacity="0.9"/>
+        <ellipse cx="726" cy="70" rx="30" ry="12" fill="#eef4f9" opacity="0.9"/>
+      </g>
+    </g>
+
+    <!-- 陆地：西岸（印尼/澳洲）与东岸（南美） -->
+    <path d="M0,230 L0,150 Q40,140 70,175 Q95,205 110,230 Z" fill="#2d4a2d"/>
+    <path d="M960,230 L960,120 Q915,130 890,175 Q872,205 862,230 Z" fill="#6b4f2a"/>
+    <text x="30" y="140" font-size="13" fill="#a9c9a9">西太平洋</text>
+    <text x="880" y="112" font-size="13" fill="#d9b98a">南美沿岸</text>
+
+    <!-- 海洋主体 -->
+    <g id="ocean">
+      <!-- 冷水区（东太平洋） -->
+      <rect id="coldZone" x="110" y="230" width="752" height="200" fill="url(#coldWater)"/>
+      <!-- 暖水池（西太平洋），宽度随阶段变化 -->
+      <path id="warmPool" class="thermo"
+        d="M110,230 L430,230 Q470,300 430,430 L110,430 Z"
+        fill="url(#warmWater)" opacity="0.95"/>
+      <!-- 温跃层（倾斜界面） -->
+      <path id="thermocline" class="thermo"
+        d="M110,330 Q420,360 862,268"
+        fill="none" stroke="#ffe3c2" stroke-width="3" stroke-dasharray="10 6" opacity="0.85"/>
+      <text id="thermoLabel" x="470" y="392" font-size="12" fill="#ffe3c2" opacity="0.9">温跃层</text>
+    </g>
+
+    <!-- 海面波浪 -->
+    <g class="wave" opacity="0.5">
+      <path d="M-80,230 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0"
+        fill="none" stroke="#bfe3ff" stroke-width="2.5"/>
+    </g>
+
+    <!-- 信风箭头（自东向西吹） -->
+    <g id="tradeWinds">
+      <g class="wind-arrow"><line x1="700" y1="185" x2="620" y2="185" stroke="#fff" stroke-width="3" marker-end="url(#arrowWhite)"/></g>
+      <g class="wind-arrow" style="animation-delay:.5s"><line x1="560" y1="170" x2="480" y2="170" stroke="#fff" stroke-width="3" marker-end="url(#arrowWhite)"/></g>
+      <g class="wind-arrow" style="animation-delay:1s"><line x1="420" y1="185" x2="340" y2="185" stroke="#fff" stroke-width="3" marker-end="url(#arrowWhite)"/></g>
+      <text id="windLabel" x="440" y="150" font-size="14" fill="#ffffff" font-weight="bold">信风（贸易风）→ 强盛</text>
+    </g>
+
+    <!-- 沃克环流 -->
+    <g id="walker" opacity="1">
+      <path class="circ-arrow" d="M250,120 Q480,60 700,120" fill="none" stroke="#ffd8a8" stroke-width="3" marker-end="url(#arrowWarm)"/>
+      <path class="circ-arrow" d="M700,150 Q480,210 250,150" fill="none" stroke="#bfe3ff" stroke-width="3" marker-end="url(#arrowWhite)"/>
+      <text x="430" y="72" font-size="12" fill="#ffd8a8">高空东→西回流</text>
+      <text x="430" y="212" font-size="12" fill="#bfe3ff">低空信风 东→西</text>
+      <text id="walkerLabel" x="415" y="42" font-size="14" fill="#ffffff" font-weight="bold">沃克环流 · 正常</text>
+    </g>
+
+    <!-- 东岸上升流 -->
+    <g id="upwelling">
+      <line class="upwell" x1="820" y1="400" x2="820" y2="260" stroke="#bfe3ff" stroke-width="3" marker-end="url(#arrowWhite)"/>
+      <line class="upwell" x1="780" y1="410" x2="780" y2="280" stroke="#bfe3ff" stroke-width="2.5" marker-end="url(#arrowWhite)" style="animation-delay:.5s"/>
+      <text id="upwellLabel" x="700" y="440" font-size="12" fill="#bfe3ff">冷海水上涌（营养盐丰富）</text>
+    </g>
+
+    <!-- 暖水东移箭头（阶段2/3显示） -->
+    <g id="warmShift" opacity="0" class="fade">
+      <line x1="330" y1="290" x2="560" y2="290" stroke="#ffd166" stroke-width="4" marker-end="url(#arrowWarm)"/>
+      <line x1="330" y1="320" x2="620" y2="320" stroke="#ffd166" stroke-width="4" marker-end="url(#arrowWarm)" style="opacity:.7"/>
+      <text x="360" y="275" font-size="13" fill="#ffd166" font-weight="bold">暖水向东回流</text>
+    </g>
+
+    <!-- 气泡装饰 -->
+    <g opacity="0.5">
+      <circle class="bubble" cx="200" cy="400" r="4" fill="#ffe0c2"/>
+      <circle class="bubble" cx="240" cy="420" r="3" fill="#ffe0c2" style="animation-delay:1.3s"/>
+      <circle class="bubble" cx="650" cy="410" r="3.5" fill="#cfe8ff" style="animation-delay:2.1s"/>
+      <circle class="bubble" cx="700" cy="395" r="3" fill="#cfe8ff" style="animation-delay:.7s"/>
+    </g>
+
+    <!-- 海表温度标签 -->
+    <g id="sstLabels" font-size="13" font-weight="bold">
+      <text id="sstWest" x="180" y="255" fill="#fff3e0">SST 偏高 +0.5℃</text>
+      <text id="sstEast" x="640" y="255" fill="#d6ecff">SST 偏低 −1.5℃</text>
+    </g>
+  </svg>
+
+  <div class="caption">
+    <span class="phase" id="phaseTag">阶段 1 / 4 · 正常年份</span>
+    <p id="captionText">信风强盛，将表层暖水吹向西太平洋，在印尼—菲律宾一带堆积成「暖水池」；东太平洋冷海水上涌，形成西暖东冷的正常格局。</p>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ 播放</button>
+    <button class="secondary" id="prevBtn">◀ 上一步</button>
+    <button class="secondary" id="nextBtn">下一步 ▶</button>
+    <div class="timeline"><div class="timeline-fill" id="timelineFill"></div></div>
+    <div class="stage-dots" id="dots"></div>
+  </div>
+</div>
+
+<div class="legend">
+  <span><i class="swatch" style="background:linear-gradient(135deg,#ff8c42,#c0392b)"></i>暖水（≥28℃）</span>
+  <span><i class="swatch" style="background:linear-gradient(135deg,#3d8fd1,#143d63)"></i>冷水（≤24℃）</span>
+  <span><i class="swatch" style="background:#ffe3c2"></i>温跃层</span>
+  <span>白色箭头：风 / 洋流　·　虚线环流：沃克环流</span>
+</div>
+
+<script>
+const stages = [
+  {
+    tag:"阶段 1 / 4 · 正常年份",
+    text:"信风强盛，自东向西吹拂赤道太平洋，把被太阳加热的表层暖水推向西太平洋，形成印尼附近的「暖水池」；南美沿岸冷海水上涌补充，海洋呈西暖东冷、温跃层西深东浅的正常格局。",
+    warm:"M110,230 L430,230 Q470,300 430,430 L110,430 Z",
+    thermo:"M110,330 Q420,360 862,268",
+    windOpacity:1, windLabel:"信风（贸易风）→ 强盛",
+    walkerOpacity:1, walkerLabel:"沃克环流 · 正常",
+    upwellOpacity:1, upwellLabel:"冷海水上涌（营养盐丰富）",
+    shiftOpacity:0,
+    cloudWest:1, cloudEast:0.15,
+    sstWest:"SST 偏高 +0.5℃", sstEast:"SST 偏低 −1.5℃"
+  },
+  {
+    tag:"阶段 2 / 4 · 信风减弱",
+    text:"某种大气扰动（如西风爆发）使信风突然减弱。失去风力驱动，堆积在西太平洋的暖水开始向东回流，沃克环流随之减弱，东太平洋的上升流也开始减弱。",
+    warm:"M110,230 L520,230 Q560,300 520,430 L110,430 Z",
+    thermo:"M110,325 Q450,345 862,285",
+    windOpacity:0.35, windLabel:"信风 → 明显减弱",
+    walkerOpacity:0.45, walkerLabel:"沃克环流 · 减弱",
+    upwellOpacity:0.4, upwellLabel:"上升流减弱",
+    shiftOpacity:1,
+    cloudWest:0.7, cloudEast:0.4,
+    sstWest:"SST 略降", sstEast:"SST 开始回升"
+  },
+  {
+    tag:"阶段 3 / 4 · 暖水东移 · 正反馈",
+    text:"暖水大规模东移，中东太平洋海温升高，加热上方大气，进一步削弱信风——形成「海温升高 → 信风更弱 → 暖水更东」的正反馈。温跃层在东太平洋被压深，上升流几乎消失，降雨带随之东移。",
+    warm:"M110,230 L640,230 Q690,300 640,430 L110,430 Z",
+    thermo:"M110,315 Q480,330 862,315",
+    windOpacity:0.12, windLabel:"信风 → 极弱甚至反向",
+    walkerOpacity:0.2, walkerLabel:"沃克环流 · 瓦解",
+    upwellOpacity:0.1, upwellLabel:"上升流基本消失",
+    shiftOpacity:1,
+    cloudWest:0.25, cloudEast:0.95,
+    sstWest:"SST 下降", sstEast:"SST 异常偏高 +2~3℃"
+  },
+  {
+    tag:"阶段 4 / 4 · 厄尔尼诺事件",
+    text:"当赤道中东太平洋海温持续偏高 ≥0.5℃ 并维持 5 个月以上，即宣布进入厄尔尼诺状态。全球气候随之异常：南美沿岸暴雨洪涝、渔业减产，印尼澳洲干旱甚至森林大火，我国易出现暖冬与南方洪涝。",
+    warm:"M110,230 L720,230 Q770,300 720,430 L110,430 Z",
+    thermo:"M110,310 Q500,325 862,320",
+    windOpacity:0.05, windLabel:"信风 → 近乎消失",
+    walkerOpacity:0.1, walkerLabel:"沃克环流 · 崩溃",
+    upwellOpacity:0, upwellLabel:"",
+    shiftOpacity:1,
+    cloudWest:0.1, cloudEast:1,
+    sstWest:"SST 偏低", sstEast:"SST 异常 +2~4℃ ⚠"
+  }
+];
+
+const $ = id => document.getElementById(id);
+const warmPool=$("warmPool"), thermocline=$("thermocline"), tradeWinds=$("tradeWinds"),
+      windLabel=$("windLabel"), walker=$("walker"), walkerLabel=$("walkerLabel"),
+      upwelling=$("upwelling"), upwellLabel=$("upwellLabel"), warmShift=$("warmShift"),
+      cloudWest=$("cloudWest"), cloudEast=$("cloudEast"),
+      sstWest=$("sstWest"), sstEast=$("sstEast"),
+      phaseTag=$("phaseTag"), captionText=$("captionText"),
+      timelineFill=$("timelineFill"), dotsBox=$("dots");
+
+stages.forEach((_,i)=>{
+  const d=document.createElement("div");
+  d.className="dot"+(i===0?" active":"");
+  d.onclick=()=>{go(i);pause();};
+  dotsBox.appendChild(d);
+});
+const dots=[...dotsBox.children];
+
+let cur=0, timer=null;
+
+function go(i){
+  cur=i; const s=stages[i];
+  warmPool.setAttribute("d",s.warm);
+  thermocline.setAttribute("d",s.thermo);
+  tradeWinds.style.opacity=s.windOpacity;
+  windLabel.textContent=s.windLabel;
+  walker.style.opacity=s.walkerOpacity;
+  walkerLabel.textContent=s.walkerLabel;
+  upwelling.style.opacity=s.upwellOpacity;
+  upwellLabel.textContent=s.upwellLabel;
+  warmShift.style.opacity=s.shiftOpacity;
+  cloudWest.style.opacity=s.cloudWest;
+  cloudEast.style.opacity=s.cloudEast;
+  cloudWest.classList.add("fade"); cloudEast.classList.add("fade");
+  sstWest.textContent=s.sstWest; sstEast.textContent=s.sstEast;
+  phaseTag.textContent=s.tag; captionText.textContent=s.text;
+  timelineFill.style.width=((i+1)/stages.length*100)+"%";
+  dots.forEach((d,j)=>d.classList.toggle("active",j===i));
+}
+
+function play(){
+  $("playBtn").textContent="⏸ 暂停";
+  timer=setInterval(()=>{
+    if(cur>=stages.length-1){pause();return;}
+    go(cur+1);
+  },6000);
+}
+function pause(){
+  $("playBtn").textContent="▶ 播放";
+  clearInterval(timer); timer=null;
+}
+$("playBtn").onclick=()=>{ timer?pause():(cur>=stages.length-1&&go(0),play()); };
+$("prevBtn").onclick=()=>{pause();go(Math.max(0,cur-1));};
+$("nextBtn").onclick=()=>{pause();go(Math.min(stages.length-1,cur+1));};
+
+go(0);
+</script>
+</body>
+</html>
